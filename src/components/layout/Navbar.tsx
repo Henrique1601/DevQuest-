@@ -51,9 +51,9 @@ export function Navbar() {
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b border-surface-border">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-3 group">
+        <Link href="/" className="flex items-center gap-3 group shrink-0 whitespace-nowrap">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary-500 to-accent-500 p-0.5 transition-transform group-hover:scale-105 shadow-glow">
             <div className="w-full h-full bg-background rounded-[10px] flex items-center justify-center">
               <Code2 className="w-5 h-5 text-primary-400 group-hover:text-white transition-colors" />
@@ -71,20 +71,20 @@ export function Navbar() {
         </Link>
 
         {/* Links Desktop */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
-          <Link href="/#trilhas" className="flex items-center gap-2 hover:text-primary-400 transition-colors">
+        <nav className="hidden xl:flex items-center gap-5 text-sm font-medium text-slate-300 whitespace-nowrap">
+          <Link href="/#trilhas" className="flex items-center gap-1.5 hover:text-primary-400 transition-colors shrink-0">
             <BookOpen className="w-4 h-4 text-slate-400" />
             Trilhas
           </Link>
-          <Link href="/#projetos" className="flex items-center gap-2 hover:text-primary-400 transition-colors">
+          <Link href="/#projetos" className="flex items-center gap-1.5 hover:text-primary-400 transition-colors shrink-0">
             <Layers className="w-4 h-4 text-slate-400" />
             Projetos
           </Link>
-          <Link href="/challenges" className="flex items-center gap-1.5 text-accent-400 hover:text-accent-300 transition-colors">
+          <Link href="/challenges" className="flex items-center gap-1.5 text-accent-400 hover:text-accent-300 transition-colors shrink-0">
             <Zap className="w-4 h-4" />
             Arena
           </Link>
-          <Link href="/daily" className="flex items-center gap-1.5 hover:text-amber-400 transition-colors">
+          <Link href="/daily" className="flex items-center gap-1.5 hover:text-amber-400 transition-colors shrink-0">
             <Flame className="w-4 h-4 text-amber-400" />
             Daily
           </Link>
@@ -92,27 +92,27 @@ export function Navbar() {
           {/* Botão de Abertura da Sidebar Lateral */}
           <button
             onClick={() => setSidebarOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 hover:border-cyan-400 hover:text-white transition-all text-xs font-mono group shadow-glow-sm"
+            className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 hover:border-cyan-400 hover:text-white transition-all text-xs font-mono group shadow-glow-sm shrink-0 whitespace-nowrap"
             title="Abrir menu de Labs e Ferramentas"
           >
             <Sparkles className="w-3.5 h-3.5 text-cyan-400 group-hover:rotate-12 transition-transform" />
             <span>Labs & Mais</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-cyan-400/20 text-cyan-300 font-bold border border-cyan-500/30">
-              14
+              16
             </span>
           </button>
         </nav>
 
         {/* CTA e Usuário */}
-        <div className="hidden md:flex items-center gap-2.5">
+        <div className="hidden xl:flex items-center gap-2 shrink-0 whitespace-nowrap">
           {/* Botão Theme Studio */}
           <button
             onClick={openThemeStudio}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-surface-border hover:border-slate-500 bg-surface/40 text-slate-300 hover:text-white transition-all text-xs font-mono group"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-surface-border hover:border-slate-500 bg-surface/40 text-slate-300 hover:text-white transition-all text-xs font-mono group shrink-0 whitespace-nowrap"
             title={`Tema: ${currentTheme.name} (Personalizar)`}
           >
             <Palette className="w-3.5 h-3.5 text-primary-400 group-hover:rotate-45 transition-transform" />
-            <span className="hidden lg:inline">{currentTheme.name}</span>
+            <span className="hidden 2xl:inline">{currentTheme.name}</span>
           </button>
 
           {/* Botão Command Palette */}
@@ -120,11 +120,11 @@ export function Navbar() {
             onClick={() => {
               window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", ctrlKey: true }));
             }}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-surface-border hover:border-cyan-500/50 bg-surface/40 text-slate-400 hover:text-white transition-all text-xs font-mono"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-surface-border hover:border-cyan-500/50 bg-surface/40 text-slate-400 hover:text-white transition-all text-xs font-mono shrink-0 whitespace-nowrap"
             title="Abrir Busca Rápida (Ctrl+K)"
           >
             <Search className="w-3.5 h-3.5 text-cyan-400" />
-            <span className="hidden lg:inline">Buscar</span>
+            <span className="hidden 2xl:inline">Buscar</span>
             <kbd className="text-[10px] px-1.5 py-0.5 rounded bg-background border border-surface-border text-slate-400">
               ⌘K
             </kbd>
@@ -181,7 +181,7 @@ export function Navbar() {
         </div>
 
         {/* Botão Mobile */}
-        <div className="md:hidden flex items-center gap-2">
+        <div className="xl:hidden flex items-center gap-2 shrink-0">
           {session ? (
             <Link href="/profile" className="p-2 rounded-lg bg-surface border border-surface-border text-primary-400">
               <User className="w-5 h-5" />
@@ -212,7 +212,7 @@ export function Navbar() {
 
       {/* Menu Mobile Dropdown */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-surface/95 backdrop-blur-xl border-b border-surface-border px-4 pt-3 pb-6 space-y-3">
+        <div className="xl:hidden bg-surface/95 backdrop-blur-xl border-b border-surface-border px-4 pt-3 pb-6 space-y-3 max-h-[80vh] overflow-y-auto">
           <Link
             href="/#trilhas"
             onClick={() => setMobileMenuOpen(false)}
@@ -291,6 +291,24 @@ export function Navbar() {
               </button>
             </div>
             <div className="grid grid-cols-1 gap-1 mt-1">
+              <Link
+                href="/dsa-visualizer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-1.5 text-sm text-cyan-300 hover:text-white flex items-center gap-2 rounded-lg hover:bg-white/5 font-semibold"
+              >
+                <Zap className="w-4 h-4 text-cyan-400" />
+                <span>DSA Visualizer Lab</span>
+                <span className="text-[9px] px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-mono">NOVO</span>
+              </Link>
+              <Link
+                href="/regex-lab"
+                onClick={() => setMobileMenuOpen(false)}
+                className="px-3 py-1.5 text-sm text-purple-300 hover:text-white flex items-center gap-2 rounded-lg hover:bg-white/5 font-semibold"
+              >
+                <Sparkles className="w-4 h-4 text-purple-400" />
+                <span>Regex Master Lab</span>
+                <span className="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-mono">NOVO</span>
+              </Link>
               <Link
                 href="/css-arena"
                 onClick={() => setMobileMenuOpen(false)}

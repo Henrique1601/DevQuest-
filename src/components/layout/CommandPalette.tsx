@@ -21,7 +21,9 @@ import {
   X,
   Puzzle,
   GitBranch,
-  Palette
+  Palette,
+  GitFork,
+  Regex
 } from "lucide-react";
 import { mockChallenges } from "@/lib/data/challenges";
 import { mockProjects } from "@/lib/data/projects";
@@ -55,6 +57,8 @@ export function CommandPalette() {
   // Itens indexados
   const allItems: PaletteItem[] = useMemo(() => {
     const tools: PaletteItem[] = [
+      { id: "tool-dsa", title: "DSA Visualizer Lab", subtitle: "Quick/Merge/Insertion Sort com Code-Sync, BST e Lista Encadeada", category: "Ferramenta", url: "/dsa-visualizer", icon: GitFork, badge: "Novo" },
+      { id: "tool-regex", title: "Regex Master Lab", subtitle: "Expressões regulares ao vivo com decompositor de tokens", category: "Ferramenta", url: "/regex-lab", icon: Regex, badge: "Novo" },
       { id: "tool-theme", title: "Theme Studio (Mudar Tema)", subtitle: "Personalizar paleta de cores cyberpunk e estilo do editor", category: "Ferramenta", url: "#theme", icon: Palette, badge: "Cores" },
       { id: "tool-css", title: "CSS Flex & Grid Arena", subtitle: "Minigame de layout: posicione drones em portais via CSS", category: "Ferramenta", url: "/css-arena", icon: Palette, badge: "Novo" },
       { id: "tool-daily", title: "Daily Quest & Ofensiva", subtitle: "Desafio do dia com 2x XP e heatmap", category: "Ferramenta", url: "/daily", icon: Flame, badge: "2x XP" },

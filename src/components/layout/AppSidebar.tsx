@@ -26,7 +26,9 @@ import {
   ExternalLink,
   Code2,
   Puzzle,
-  GitBranch
+  GitBranch,
+  GitFork,
+  Regex
 } from "lucide-react";
 import { sfx } from "@/lib/audio/sfx";
 import { GithubIcon } from "@/components/ui/GithubIcon";
@@ -129,6 +131,40 @@ export function AppSidebar({ isOpen, onClose }: AppSidebarProps) {
             </div>
 
             <div className="grid grid-cols-1 gap-1.5">
+              <Link
+                href="/dsa-visualizer"
+                onClick={onClose}
+                className="flex items-center gap-3 p-2.5 rounded-xl bg-[#0B1120]/80 border border-surface-border hover:border-cyan-500/50 hover:bg-surface-hover transition-all group"
+              >
+                <div className="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 group-hover:scale-105 transition-transform">
+                  <GitFork className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-white group-hover:text-cyan-300 flex items-center gap-1.5">
+                    DSA Visualizer Lab
+                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-mono">NOVO</span>
+                  </div>
+                  <div className="text-[11px] text-slate-400">Ordenação Code-Sync, BST & Lista</div>
+                </div>
+              </Link>
+
+              <Link
+                href="/regex-lab"
+                onClick={onClose}
+                className="flex items-center gap-3 p-2.5 rounded-xl bg-[#0B1120]/80 border border-surface-border hover:border-purple-500/50 hover:bg-surface-hover transition-all group"
+              >
+                <div className="p-2 rounded-lg bg-purple-500/10 text-purple-400 border border-purple-500/20 group-hover:scale-105 transition-transform">
+                  <Regex className="w-4 h-4" />
+                </div>
+                <div>
+                  <div className="text-xs font-bold text-white group-hover:text-purple-300 flex items-center gap-1.5">
+                    Regex Master Lab
+                    <span className="text-[9px] px-1.5 py-0.2 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30 font-mono">NOVO</span>
+                  </div>
+                  <div className="text-[11px] text-slate-400">Expressões regulares & tokens ao vivo</div>
+                </div>
+              </Link>
+
               <Link
                 href="/css-arena"
                 onClick={onClose}

@@ -38,7 +38,8 @@ import {
   Activity,
   Gauge,
   Zap,
-  Cpu
+  Cpu,
+  Swords
 } from "lucide-react";
 import { Challenge, ChallengeDifficulty, ChallengeCategory } from "@/types/challenge";
 import { ReferenceType } from "@/types/project";
@@ -51,6 +52,7 @@ import { EDITOR_THEMES, EditorThemeId } from "@/lib/theme/editorThemes";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { DevBotMentor } from "@/components/ai/DevBotMentor";
+import { SpeedrunDuelBar } from "./SpeedrunDuelBar";
 
 const CodeEditor = dynamic(
   () => import("./CodeEditor").then((mod) => mod.CodeEditor),
@@ -91,6 +93,15 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
   const [isDraggingSplit, setIsDraggingSplit] = useState(false);
   const [mobileTab, setMobileTab] = useState<"instructions" | "editor" | "output">("editor");
   const [isTerminalExpanded, setIsTerminalExpanded] = useState(false);
+  const [isSpeedrunActive, setIsSpeedrunActive] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const updateSize = () => setIsDesktop(window.innerWidth >= 1024);
+    updateSize();
+    window.addEventListener("resize", updateSize);
+    return () => window.removeEventListener("resize", updateSize);
+  }, []);
 
   // Estados do Modal de Busca e Filtros
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -216,9 +227,9 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
   return (
     <div className={isZenMode ? "fixed inset-0 z-[999] bg-background flex flex-col h-screen overflow-hidden" : "flex flex-col h-[calc(100vh-5rem)] bg-background relative"}>
       {/* Top Header do Workspace */}
-      <div className="h-14 border-b border-surface-border bg-surface px-4 flex items-center justify-between shrink-0">
+      <div className="min-h-14 py-2 border-b border-surface-border bg-surface px-4 flex flex-wrap items-center justify-between gap-2 shrink-0">
         {/* Seletor do Desafio & Botão de Busca */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
           <div className="flex items-center gap-1">
             <button
               onClick={() => setSelectedChallengeIndex((prev) => Math.max(0, prev - 1))}
@@ -245,26 +256,26 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
             variant="secondary"
             size="sm"
             onClick={() => setIsSearchOpen(true)}
-            className="text-xs font-mono gap-1.5 border-surface-border hover:border-primary-500/40"
+            className="text-xs font-mono gap-1.5 border-surface-border hover:border-primary-500/40 whitespace-nowrap shrink-0"
             title="Abrir catálogo e buscar desafios"
           >
             <Search className="w-3.5 h-3.5 text-primary-400" />
-            <span className="hidden sm:inline">Buscar Desafios</span>
+            <span className="hidden xl:inline">Buscar Desafios</span>
             <span className="text-[10px] bg-primary-500/20 text-primary-400 px-1.5 py-0.5 rounded-full">
               {mockChallenges.length}
             </span>
           </Button>
 
-          <h2 className="text-sm font-bold text-white truncate max-w-xs sm:max-w-sm flex items-center gap-2">
-            {currentChallenge.title}
+          <h2 className="text-sm font-bold text-white flex items-center gap-2 min-w-0">
+            <span className="truncate max-w-[160px] sm:max-w-[220px] xl:max-w-xs">{currentChallenge.title}</span>
             {isSolved && (
-              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono flex items-center gap-1">
+              <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono flex items-center gap-1 whitespace-nowrap shrink-0">
                 <CheckCircle2 className="w-3 h-3" />
                 Resolvido
               </span>
             )}
             {currentChallenge.company && (
-              <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
+              <span className="hidden md:inline-flex items-center gap-1 text-[10px] font-mono px-2 py-0.5 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30 whitespace-nowrap shrink-0">
                 <Briefcase className="w-2.5 h-2.5 text-violet-400" />
                 {currentChallenge.company}
               </span>
@@ -273,8 +284,9 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
         </div>
 
         {/* Dificuldade & Ações de Execução */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Badge
+            className="whitespace-nowrap shrink-0"
             variant={
               currentChallenge.difficulty === "easy"
                 ? "beginner"
@@ -286,20 +298,38 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
             {currentChallenge.difficulty === "easy" ? "Fácil" : currentChallenge.difficulty === "medium" ? "Médio" : "Difícil"}
           </Badge>
 
-          <Badge variant="accent" className="font-mono hidden sm:inline-flex">
+          <Badge variant="accent" className="font-mono hidden sm:inline-flex whitespace-nowrap shrink-0">
             <Trophy className="w-3 h-3 mr-1" />
             +{currentChallenge.xp} XP
           </Badge>
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              sfx.playClickSfx();
+              setIsSpeedrunActive((prev) => !prev);
+            }}
+            className={`font-mono text-xs gap-1 hidden md:flex whitespace-nowrap shrink-0 ${
+              isSpeedrunActive
+                ? "border-amber-400 bg-amber-500/20 text-amber-300"
+                : "border-amber-500/30 text-amber-300 hover:text-white"
+            }`}
+            title="Ativar Modo Speedrun 1v1 (Shadow Duel contra Bot)"
+          >
+            <Swords className="w-3.5 h-3.5 text-amber-400" />
+            <span>Speedrun 1v1</span>
+          </Button>
 
           <Link href="/code-review">
             <Button
               variant="secondary"
               size="sm"
-              className="font-mono text-xs gap-1 hidden md:flex border-cyan-500/30 text-cyan-300 hover:text-white"
+              className="font-mono text-xs gap-1 hidden md:flex border-cyan-500/30 text-cyan-300 hover:text-white whitespace-nowrap shrink-0"
               title="Solicitar Code Review estilo Pull Request"
             >
               <GitPullRequest className="w-3.5 h-3.5 text-cyan-400" />
-              <span>PR Review</span>
+              <span className="hidden 2xl:inline">PR Review</span>
             </Button>
           </Link>
 
@@ -307,11 +337,11 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
             <Button
               variant="secondary"
               size="sm"
-              className="font-mono text-xs gap-1.5 hidden lg:flex border-emerald-500/30 text-emerald-300 hover:text-white hover:border-emerald-400"
+              className="font-mono text-xs gap-1.5 hidden lg:flex border-emerald-500/30 text-emerald-300 hover:text-white hover:border-emerald-400 whitespace-nowrap shrink-0"
               title="Ir para o modo Preencher Lacunas (Code Cloze & Quizzes)"
             >
               <Puzzle className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Preencher Lacunas</span>
+              <span className="hidden 2xl:inline">Preencher Lacunas</span>
             </Button>
           </Link>
 
@@ -320,21 +350,22 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
             variant="ghost"
             size="sm"
             onClick={() => setIsZenMode(!isZenMode)}
-            className="font-mono text-xs gap-1 hidden sm:flex text-slate-400 hover:text-cyan-400"
+            className="font-mono text-xs gap-1 hidden sm:flex text-slate-400 hover:text-cyan-400 whitespace-nowrap shrink-0"
             title={isZenMode ? "Sair da tela cheia (Modo Zen)" : "Modo Zen / Foco Total"}
           >
             {isZenMode ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-            <span className="hidden md:inline">{isZenMode ? "Sair Zen" : "Modo Zen"}</span>
+            <span className="hidden 2xl:inline">{isZenMode ? "Sair Zen" : "Modo Zen"}</span>
           </Button>
 
           <Button
             variant="ghost"
             size="sm"
             onClick={resetToStarter}
+            className="whitespace-nowrap shrink-0"
             title="Restaurar código inicial"
           >
             <RotateCcw className="w-3.5 h-3.5 mr-1" />
-            <span className="hidden sm:inline">Resetar</span>
+            <span className="hidden 2xl:inline">Resetar</span>
           </Button>
 
           <Button
@@ -342,7 +373,7 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
             size="sm"
             onClick={handleRun}
             disabled={isRunning}
-            className="font-mono text-xs shadow-glow"
+            className="font-mono text-xs shadow-glow whitespace-nowrap shrink-0"
           >
             <Play className="w-3.5 h-3.5 fill-current" />
             <span>{isRunning ? "Executando..." : "Executar e Testar"}</span>
@@ -350,6 +381,13 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
         </div>
       </div>
 
+      {isSpeedrunActive && (
+        <SpeedrunDuelBar
+          challengeId={currentChallenge.id}
+          allPassed={allPassed}
+          onClose={() => setIsSpeedrunActive(false)}
+        />
+      )}
 
       {/* Mobile Tab Switcher */}
       <div className="lg:hidden h-11 border-b border-surface-border bg-[#080D1A] flex items-center justify-around text-xs font-mono shrink-0">
@@ -397,7 +435,7 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
           className={`border-r border-surface-border bg-surface/40 flex flex-col h-full overflow-hidden ${
             mobileTab !== "instructions" ? "hidden lg:flex" : "flex w-full"
           }`}
-          style={{ width: typeof window !== "undefined" && window.innerWidth >= 1024 ? `${splitPercent}%` : "100%" }}
+          style={{ width: isDesktop ? `${splitPercent}%` : "100%" }}
         >
           {/* Abas */}
           <div className="flex items-center border-b border-surface-border px-4 text-xs font-mono overflow-x-auto">
@@ -627,7 +665,7 @@ export function ChallengeWorkspace({ initialChallengeSlug }: { initialChallengeS
           className={`flex flex-col h-full overflow-hidden bg-[#070A10] ${
             mobileTab === "instructions" ? "hidden lg:flex" : "flex w-full"
           }`}
-          style={{ width: typeof window !== "undefined" && window.innerWidth >= 1024 ? `${100 - splitPercent}%` : "100%" }}
+          style={{ width: isDesktop ? `${100 - splitPercent}%` : "100%" }}
         >
           {/* Editor Header com Seletor de Linguagens, Temas e Auto-Save */}
           <div className={`h-10 border-b border-surface-border bg-surface/80 px-4 items-center justify-between text-xs font-mono text-slate-400 shrink-0 ${

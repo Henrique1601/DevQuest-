@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Bot,
   Sparkles,
@@ -10,10 +10,13 @@ import {
   AlertTriangle,
   CheckCircle2,
   ChevronRight,
-  Code
+  Code,
+  Volume2,
+  Square
 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { analyzeCodeWithMentor, getSocraticHints, MentorAdvice } from "@/lib/ai/mentor";
+import { isSpeechSupported, speakText, stopSpeaking } from "@/lib/audio/speech";
 
 interface DevBotMentorProps {
   currentCode: string;
@@ -30,11 +33,40 @@ export function DevBotMentor({ currentCode, challengeTitle, functionName }: DevB
     }
   ]);
   const [isThinking, setIsThinking] = useState(false);
+  const [autoVoice, setAutoVoice] = useState(false);
+  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
+  const [speechReady, setSpeechReady] = useState(false);
+
+  useEffect(() => {
+    setSpeechReady(isSpeechSupported());
+    return () => stopSpeaking();
+  }, []);
+
+  const handleSpeakMessage = (text: string, idx: number) => {
+    if (speakingIdx === idx) {
+      stopSpeaking();
+      setSpeakingIdx(null);
+      return;
+    }
+    speakText(text, {
+      onStart: () => setSpeakingIdx(idx),
+      onEnd: () => setSpeakingIdx(null),
+    });
+  };
 
   const addBotMessage = (text: string, badge?: string) => {
     setIsThinking(true);
     setTimeout(() => {
-      setMessages((prev) => [...prev, { sender: "bot", text, badge }]);
+      setMessages((prev) => {
+        const next = [...prev, { sender: "bot" as const, text, badge }];
+        if (autoVoice) {
+          speakText(text, {
+            onStart: () => setSpeakingIdx(next.length - 1),
+            onEnd: () => setSpeakingIdx(null),
+          });
+        }
+        return next;
+      });
       setIsThinking(false);
     }, 450);
   };
@@ -77,6 +109,24 @@ export function DevBotMentor({ currentCode, challengeTitle, functionName }: DevB
             <div className="text-[10px] text-slate-400 font-mono">Método Socrático & Heurística</div>
           </div>
         </div>
+
+        {speechReady && (
+          <button
+            onClick={() => {
+              if (autoVoice) stopSpeaking();
+              setAutoVoice((p) => !p);
+            }}
+            className={`px-2.5 py-1 rounded-lg border text-[10px] font-mono font-bold flex items-center gap-1.5 transition-all ${
+              autoVoice
+                ? "bg-cyan-500/20 border-cyan-400 text-cyan-300"
+                : "bg-surface/40 border-surface-border text-slate-400 hover:text-white"
+            }`}
+            title="Ativar ou desativar leitura automática por voz"
+          >
+            <Volume2 className="w-3.5 h-3.5" />
+            <span>{autoVoice ? "Auto-Voz ON" : "Voz"}</span>
+          </button>
+        )}
       </div>
 
       {/* Mensagens */}
@@ -91,9 +141,34 @@ export function DevBotMentor({ currentCode, challengeTitle, functionName }: DevB
             }`}
           >
             {m.badge && (
-              <div className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider mb-1 flex items-center gap-1">
-                <Sparkles className="w-3 h-3" />
-                <span>{m.badge}</span>
+              <div className="text-[10px] font-bold text-cyan-400 uppercase tracking-wider mb-1 flex items-center justify-between gap-2">
+                <span className="flex items-center gap-1">
+                  <Sparkles className="w-3 h-3" />
+                  <span>{m.badge}</span>
+                </span>
+                {m.sender === "bot" && speechReady && (
+                  <button
+                    onClick={() => handleSpeakMessage(m.text, idx)}
+                    className={`px-2 py-0.5 rounded border text-[10px] flex items-center gap-1 transition-colors ${
+                      speakingIdx === idx
+                        ? "bg-rose-500/20 border-rose-400 text-rose-300"
+                        : "bg-[#080B12] border-surface-border text-slate-400 hover:text-cyan-300"
+                    }`}
+                    title={speakingIdx === idx ? "Parar áudio" : "Ouvir explicação do Mentor"}
+                  >
+                    {speakingIdx === idx ? (
+                      <>
+                        <Square className="w-2.5 h-2.5 fill-current" />
+                        <span>Parar</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="w-3 h-3" />
+                        <span>Ouvir</span>
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             )}
             <div className="whitespace-pre-line">{m.text}</div>

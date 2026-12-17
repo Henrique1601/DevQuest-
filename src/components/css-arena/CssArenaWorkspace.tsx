@@ -206,11 +206,11 @@ export function CssArenaWorkspace() {
         </div>
 
         {/* Controles de Navegação de Fases */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 min-w-0 w-full md:w-auto">
           <button
             onClick={handlePrevLevel}
             disabled={currentLevelIndex === 0}
-            className="p-2 rounded-xl border border-surface-border hover:border-slate-500 disabled:opacity-40 disabled:hover:border-surface-border text-slate-300 hover:text-white transition-colors"
+            className="p-2 rounded-xl border border-surface-border hover:border-slate-500 disabled:opacity-40 disabled:hover:border-surface-border text-slate-300 hover:text-white transition-colors shrink-0"
             title="Fase Anterior"
           >
             <ArrowLeft className="w-4 h-4" />
@@ -220,7 +220,7 @@ export function CssArenaWorkspace() {
           <select
             value={currentLevelIndex}
             onChange={(e) => setCurrentLevelIndex(Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-surface border border-surface-border text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-400 cursor-pointer"
+            className="flex-1 md:flex-initial min-w-0 max-w-full px-3 py-2 rounded-xl bg-surface border border-surface-border text-xs font-mono text-slate-200 focus:outline-none focus:border-cyan-400 cursor-pointer truncate"
           >
             {CSS_ARENA_LEVELS.map((lvl, idx) => (
               <option key={lvl.id} value={idx}>
@@ -233,7 +233,7 @@ export function CssArenaWorkspace() {
           <button
             onClick={handleNextLevel}
             disabled={currentLevelIndex === CSS_ARENA_LEVELS.length - 1}
-            className="p-2 rounded-xl border border-surface-border hover:border-slate-500 disabled:opacity-40 disabled:hover:border-surface-border text-slate-300 hover:text-white transition-colors"
+            className="p-2 rounded-xl border border-surface-border hover:border-slate-500 disabled:opacity-40 disabled:hover:border-surface-border text-slate-300 hover:text-white transition-colors shrink-0"
             title="Próxima Fase"
           >
             <ArrowRight className="w-4 h-4" />

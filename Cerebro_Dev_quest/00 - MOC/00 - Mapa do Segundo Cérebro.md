@@ -66,6 +66,7 @@ type: moc
 * [[03.25 - Suporte a PWA & Arquitetura Offline|PWA & Suporte Offline]]: Instalação como aplicativo nativo (desktop/mobile), Service Worker resiliente e disponibilidade offline de cheatsheets e quizzes.
 * [[03.26 - Theme Studio & Sistema Multi-Tema Neon|Theme Studio & Sistema Multi-Tema Neon]]: Personalização da UI em tempo real com 6 paletas cyberpunk (Tokyo Night, Matrix, Cyberpunk, Dracula, Synthwave, Nordic) e sincronização com CodeMirror.
 * [[03.27 - CSS Flex & Grid Arena (Layout Minigame)|CSS Flex & Grid Arena (Layout Minigame)]]: Minigame gamificado em `/css-arena` com 15 níveis didáticos progressivos, propulsores animados e portais de energia neon.
+* [[03.28 - DSA Visualizer, Regex Lab, Speedrun 1v1 & Mentor por Voz|DSA Visualizer, Regex Lab, Speedrun 1v1 & Mentor por Voz]]: Ordenação Code-Sync, BST em SVG, Lista Encadeada, Regex Master ao vivo, Shadow Duel 1v1 e síntese de voz `pt-BR` no DevBot AI.
 
 ---
 
